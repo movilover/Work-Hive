@@ -844,6 +844,10 @@ html[data-env="telegram"] nav.tabbar{padding-bottom:calc(20px + var(--tg-safe-bo
 #helpSheet.show .hl-scrim{opacity:1}
 .hl-panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#0b0b0b;border-top:1px solid var(--border2);border-radius:26px 26px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(104%);transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
 #helpSheet.show .hl-panel{transform:translateY(0)}
+.hl-x{position:absolute;top:9px;right:14px;width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,.05);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent;z-index:2}
+.hl-x:hover,.hl-x:active{background:rgba(255,255,255,.12);color:#fff}
+.hl-x:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.hl-x svg{width:12px;height:12px}
 .hl-grab{width:40px;height:4px;border-radius:4px;background:#2a2a2a;margin:0 auto 14px}
 .hl-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .hl-av{width:44px;height:44px;border-radius:50%;background:var(--green-dim);border:1.5px solid var(--green-border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -3162,6 +3166,7 @@ function applyTelegramSafeArea(tg) {
   <div id="helpSheet" aria-hidden="true">
     <div class="hl-scrim" onclick="closeHelpSheet()"></div>
     <div class="hl-panel" role="dialog" aria-label="হেল্প ও সাপোর্ট">
+      <button type="button" class="hl-x" onclick="closeHelpSheet()" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="hl-grab"></div>
       <div class="hl-head">
         <div class="hl-av"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
@@ -8694,7 +8699,10 @@ const WH_NOTICE = (function () {
         (layout === 'fullscreen' ? 'width:100%;height:100%;' : 'width:min(' + (layout === 'center' ? w : (c.width ? w : 1200)) + 'px,100%);max-width:100%;height:' + (hFixed ? 'min(' + hFixed + 'px,92vh)' : 'min(420px,70vh)') + ';');
       fr.srcdoc = buildDoc(String(c.html));
       wrap.appendChild(fr);
-      if (c.showClose !== false) {
+      // If the notice code already has its own close button (it calls WH.close()),
+      // don't draw the site's corner ✕ — only one ✕, exactly where the notice places it.
+      const hasOwnClose = /WH\s*\.\s*close\s*\(/.test(String(c.html || ''));
+      if (c.showClose !== false && !hasOwnClose) {
         const x = document.createElement('button');
         x.setAttribute('aria-label', 'Close');
         x.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;pointer-events:auto;backdrop-filter:blur(6px)';
